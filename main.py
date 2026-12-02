@@ -454,11 +454,11 @@ def health():
 
 @app.get("/ready", include_in_schema=False)
 def ready():
-    """Readiness HTTP reflects database reachability, not backup verification.
+    """Readiness requires database reachability and independently verified durability.
 
-    Persistence assurance remains explicitly NOT_VERIFIED until an independent
-    backup has been restored. A reachable database can serve requests while
-    that separate recovery control is still pending.
+    A reachable database alone is insufficient. Until a backup has been restored
+    and durable persistence is explicitly verified, /ready remains fail-closed
+    and returns HTTP 503.
     """
     from p0_readiness import readiness_http_status
     report = health()
