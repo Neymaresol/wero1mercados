@@ -1054,6 +1054,9 @@ def acquisition():
                            JOIN partners p ON p.id=o.partner_id
                            WHERE o.active=TRUE AND p.active=TRUE GROUP BY o.id
                            HAVING COUNT(c.id) > 0
+                              AND COUNT(c.id) FILTER (
+                                  WHERE c.created_at >= NOW() - INTERVAL '7 days'
+                              ) > 0
                            ORDER BY clicks DESC,o.commission_brl DESC NULLS LAST,o.id""")
             rows=cur.fetchall()
             cur.execute("SELECT COUNT(*) AS c FROM catalog_visits")
@@ -1246,6 +1249,10 @@ def premium_ai_ranking(
                 LEFT JOIN clicks c ON c.offer_id=o.id
                 WHERE o.active=TRUE AND p.active=TRUE
                 GROUP BY o.id,o.title,p.name
+                HAVING COUNT(c.id) > 0
+                   AND COUNT(c.id) FILTER (
+                       WHERE c.created_at >= NOW() - INTERVAL '7 days'
+                   ) > 0
                 ORDER BY clicks_7d DESC, tracked_clicks DESC, o.id ASC
                 LIMIT %s
             """, (limit,))
